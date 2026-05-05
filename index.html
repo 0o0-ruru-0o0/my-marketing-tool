@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>R 的行銷計算機</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; padding: 50px; background-color: #f4f7f6; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 350px; }
+        h2 { color: #333; font-size: 1.5rem; margin-bottom: 20px; }
+        label { display: block; margin: 10px 0 5px; color: #666; }
+        input { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #007aff; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+        button:hover { background-color: #0056b3; }
+        #result { margin-top: 20px; padding: 15px; background: #eef6ff; border-radius: 6px; color: #0056b3; font-weight: bold; display: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>活動效益預估</h2>
+        <label>預計觸及人數</label>
+        <input type="number" id="reach" placeholder="例如：10000">
+        <label>預估轉換率 (%)</label>
+        <input type="number" id="rate" value="12.5" step="0.1">
+        <button onclick="calculate()">立即計算</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function calculate() {
+            const reach = document.getElementById('reach').value;
+            const rate = document.getElementById('rate').value;
+            const final = Math.round(reach * (rate / 100));
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `預估參與人數：${final} 人`;
+        }
+    </script>
+</body>
+</html>
