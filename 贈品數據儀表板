@@ -1,0 +1,983 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CITYLINK 春季檔期 贈品庫存看板</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body {
+  font-family: "Microsoft JhengHei", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+  margin: 0; padding: 24px 28px;
+  background: #F7F8FA; color: #1f2937;
+  font-size: 14px; line-height: 1.5;
+}
+.dashboard { max-width: 1400px; margin: 0 auto; }
+header.page-head {
+  background: linear-gradient(135deg, #2E5A88 0%, #5C8DBA 100%);
+  color: white; padding: 22px 28px; border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(46,90,136,0.18);
+  margin-bottom: 22px;
+}
+.page-title { font-size: 22px; font-weight: 700; margin: 0 0 4px 0; }
+.page-sub { font-size: 13px; opacity: 0.92; }
+.summary-bar {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+  margin-top: 18px;
+}
+.summary-card {
+  background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 10px; padding: 12px 16px;
+}
+.summary-label { font-size: 11px; opacity: 0.85; margin-bottom: 4px; }
+.summary-value { font-size: 22px; font-weight: 700; }
+.progress-row {
+  margin-top: 16px; background: rgba(255,255,255,0.15); border-radius: 8px;
+  padding: 10px 14px;
+}
+.progress-meta {
+  display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;
+}
+.progress-track { background: rgba(255,255,255,0.25); height: 8px; border-radius: 4px; overflow: hidden; }
+.progress-fill { background: white; height: 100%; border-radius: 4px; }
+
+.risk-panel {
+  background: #FEF2F2; border: 1px solid #FECACA; border-left: 4px solid #DC2626;
+  border-radius: 10px; padding: 16px 20px; margin-bottom: 20px;
+}
+.risk-panel.risk-empty {
+  background: #F0FDF4; border-color: #BBF7D0; border-left-color: #16A34A;
+}
+.risk-panel h2 { margin: 0 0 10px 0; font-size: 15px; color: #991B1B; display: flex; align-items: center; gap: 8px; }
+.risk-panel.risk-empty h2 { color: #166534; margin-bottom: 0; }
+.count-tag {
+  background: #DC2626; color: white; font-size: 11px; font-weight: 600;
+  padding: 2px 8px; border-radius: 10px; margin-left: auto;
+}
+.risk-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.risk-item { background: white; border-radius: 8px; padding: 10px 14px; border: 1px solid #FECACA; }
+.risk-main { font-size: 14px; color: #7F1D1D; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.risk-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font-size: 12px; padding: 3px 9px; border-radius: 12px;
+  background: #F3F4F6; color: #374151;
+}
+.chip-warn { background: #FEE2E2; color: #991B1B; }
+.chip b { font-weight: 700; }
+
+.store-card {
+  background: white; border-radius: 14px; margin-bottom: 18px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04); overflow: hidden;
+  border-top: 4px solid var(--band-color);
+}
+.store-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 20px; background: var(--bg-tint);
+  border-bottom: 1px solid #E5E7EB;
+}
+.store-title { font-size: 17px; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+.store-emoji { font-size: 20px; }
+.store-meta { font-size: 12px; color: #6B7280; }
+
+.table-wrap { overflow-x: auto; }
+table.grid { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.grid thead th {
+  background: #F9FAFB; color: #4B5563; font-weight: 600;
+  text-align: left; padding: 10px 12px; border-bottom: 2px solid #E5E7EB;
+  font-size: 12px; white-space: nowrap;
+}
+table.grid thead th.num { text-align: right; }
+.th-sub { font-weight: 400; opacity: 0.7; font-size: 11px; }
+table.grid tbody td {
+  padding: 10px 12px; border-bottom: 1px solid #F3F4F6; vertical-align: middle;
+}
+table.grid tbody tr:hover { background: #F9FAFB; }
+.cell-name { min-width: 220px; max-width: 320px; }
+.name-main { font-weight: 600; color: #111827; }
+.prev-info { font-size: 11px; color: #6B7280; margin-top: 2px; }
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 10px;
+  font-size: 11px; font-weight: 600; margin-top: 4px;
+}
+.badge-risk { background: #FEE2E2; color: #B91C1C; }
+.badge-done { background: #E5E7EB; color: #6B7280; }
+
+.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.strong { font-weight: 700; color: #111827; }
+.dim { color: #9CA3AF; }
+
+.dl-risk { color: #DC2626; font-weight: 700; }
+.dl-warn { color: #D97706; font-weight: 600; }
+.dl-ok { color: #4B5563; }
+
+.row-risk td { background: #FFF5F5; }
+.row-done td { background: #F9FAFB; color: #9CA3AF; }
+.row-done .name-main { color: #6B7280; }
+
+.bar-wrap { position: relative; background: #F3F4F6; border-radius: 6px; height: 18px; min-width: 100px; overflow: hidden; }
+.bar { height: 100%; border-radius: 6px; transition: width 0.3s; opacity: 0.85; }
+.bar-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #1f2937; }
+
+footer.page-foot {
+  text-align: center; color: #6B7280; font-size: 12px; padding: 20px 0; margin-top: 12px;
+  border-top: 1px solid #E5E7EB;
+}
+footer .legend { margin-bottom: 6px; }
+footer .legend span { display: inline-block; padding: 2px 10px; border-radius: 10px; margin: 0 4px; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="dashboard">
+  <header class="page-head">
+    <div class="page-title">🌸 CITYLINK 春季檔期 贈品庫存看板</div>
+    <div class="page-sub">檔期 2026-03-13 ~ 2026-06-14 ｜ 資料截止 <strong>2026-05-14</strong>（第 63 天 / 全 94 天）｜ 數據直接擷取各檔表底「贈出量合計」與「庫存量」</div>
+    <div class="summary-bar">
+      <div class="summary-card"><div class="summary-label">參與店點</div><div class="summary-value">4 店</div></div>
+      <div class="summary-card"><div class="summary-label">追蹤贈品</div><div class="summary-value">51 項</div></div>
+      <div class="summary-card"><div class="summary-label">⚠️ 5 天內風險</div><div class="summary-value">1 項</div></div>
+      <div class="summary-card"><div class="summary-label">已完贈 / 超量</div><div class="summary-value">13 項</div></div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-meta"><span>檔期進度</span><span>67.0%（第 63 / 94 天）</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:67.0%"></div></div>
+    </div>
+  </header>
+
+  
+    <section class="risk-panel">
+      <h2><span class="risk-icon">⚠️</span> 風險預警（可撐天數 &lt; 5 天）<span class="count-tag">1 項</span></h2>
+      <ul class="risk-list">
+        <li class="risk-item">
+          <div class="risk-main"><span class="risk-icon">⚠️</span><strong>肯德基兌換券(青花椒脆雞+QQ球+蛋塔+綠茶)</strong></div>
+          <div class="risk-meta">
+            <span class="chip">店：春日裡的貓咪時光</span>
+            <span class="chip">剩 <b>20</b></span>
+            <span class="chip">日均 6.03</span>
+            <span class="chip chip-warn">可撐 <b>3 天</b></span>
+            <span class="chip">預計完贈 2026-05-17</span>
+          </div>
+        </li></ul>
+    </section>
+
+  
+    <section class="store-card" style="--band-color:#E8A33D;--bg-tint:#FFF8E6;--accent:#A66A1F">
+      <header class="store-head">
+        <div class="store-title"><span class="store-emoji">🌸</span>春日裡的貓咪時光</div>
+        <div class="store-meta">8 項贈品</div>
+      </header>
+      <div class="table-wrap">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th class="th-name">贈品名稱</th>
+              <th class="num">初始可贈量</th>
+              <th class="num">累計贈出<br><span class="th-sub">(含前檔)</span></th>
+              <th class="num">剩餘庫存</th>
+              <th>消化進度</th>
+              <th class="num">本檔日均量</th>
+              <th class="num">可撐天數</th>
+              <th class="num">預計完贈日</th>
+            </tr>
+          </thead>
+          <tbody>
+        <tr class=" row-done">
+          <td class="cell-name">
+            <div class="name-main">CITYLINK會員點數200點</div>
+            <div class="prev-info">前檔 89（3/9-3/12）</div>
+            <span class="badge badge-done">✅ 已完贈</span>
+          </td>
+          <td class="num">—</td>
+          <td class="num">134</td>
+          <td class="num strong">-134</td>
+          <td><span class="dim">—</span></td>
+          <td class="num">0.71</td>
+          <td class="num"><span class="dl-warn">0 天</span></td>
+          <td class="num dim">2026-05-14</td>
+        </tr>
+        <tr class=" row-done">
+          <td class="cell-name">
+            <div class="name-main">貓掌餐具3件組乙份</div>
+            
+            <span class="badge badge-done">✅ 已完贈</span>
+          </td>
+          <td class="num">30</td>
+          <td class="num">30</td>
+          <td class="num strong">0</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:100.0%;background:#E8A33D"></div><span class="bar-label">100.0%</span></div></td>
+          <td class="num">0.48</td>
+          <td class="num"><span class="dl-warn">0 天</span></td>
+          <td class="num dim">2026-05-14</td>
+        </tr>
+        <tr class=" row-done">
+          <td class="cell-name">
+            <div class="name-main">2小時/月/2次</div>
+            
+            <span class="badge badge-done">✅ 已完贈</span>
+          </td>
+          <td class="num">—</td>
+          <td class="num">12,238</td>
+          <td class="num strong">-12,238</td>
+          <td><span class="dim">—</span></td>
+          <td class="num">194.25</td>
+          <td class="num"><span class="dl-warn">0 天</span></td>
+          <td class="num dim">2026-05-14</td>
+        </tr>
+        <tr class=" row-risk">
+          <td class="cell-name">
+            <div class="name-main">肯德基兌換券(青花椒脆雞+QQ球+蛋塔+綠茶)</div>
+            
+            <span class="badge badge-risk">⚠️ 即將完贈</span>
+          </td>
+          <td class="num">400</td>
+          <td class="num">380</td>
+          <td class="num strong">20</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:95.0%;background:#E8A33D"></div><span class="bar-label">95.0%</span></div></td>
+          <td class="num">6.03</td>
+          <td class="num"><span class="dl-risk">3 天</span></td>
+          <td class="num dim">2026-05-17</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">聖瑪莉兌換券(葡式蛋塔*1+烤年糕*2)</div>
+            <div class="prev-info">前檔 44（3/9-3/12）</div>
+            
+          </td>
+          <td class="num">300</td>
+          <td class="num">219</td>
+          <td class="num strong">81</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:73.0%;background:#E8A33D"></div><span class="bar-label">73.0%</span></div></td>
+          <td class="num">2.78</td>
+          <td class="num"><span class="dl-ok">29 天</span></td>
+          <td class="num dim">2026-06-12</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">聖瑪莉兌換券(吉士棒*1+草莓蒸蛋糕*1)</div>
+            
+            
+          </td>
+          <td class="num">300</td>
+          <td class="num">47</td>
+          <td class="num strong">253</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:15.7%;background:#E8A33D"></div><span class="bar-label">15.7%</span></div></td>
+          <td class="num">0.75</td>
+          <td class="num"><span class="dl-ok">339 天</span></td>
+          <td class="num dim">2027-04-18</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">CITYLINK多功能輕巧封口機</div>
+            <div class="prev-info">前檔 206（3/9-3/12）</div>
+            
+          </td>
+          <td class="num">750</td>
+          <td class="num">290</td>
+          <td class="num strong">460</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:38.7%;background:#E8A33D"></div><span class="bar-label">38.7%</span></div></td>
+          <td class="num">1.33</td>
+          <td class="num"><span class="dl-ok">345 天</span></td>
+          <td class="num dim">2027-04-24</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">SHARELOUNGE南港/松山體驗券30分鐘</div>
+            <div class="prev-info">前檔 4（3/9-3/12）</div>
+            
+          </td>
+          <td class="num">500</td>
+          <td class="num">9</td>
+          <td class="num strong">491</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:1.8%;background:#E8A33D"></div><span class="bar-label">1.8%</span></div></td>
+          <td class="num">0.08</td>
+          <td class="num"><span class="dl-ok">6186 天</span></td>
+          <td class="num dim">2043-04-21</td>
+        </tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="store-card" style="--band-color:#A678C0;--bg-tint:#F5ECFA;--accent:#6B4886">
+      <header class="store-head">
+        <div class="store-title"><span class="store-emoji">🌷</span>幻花秘境</div>
+        <div class="store-meta">10 項贈品</div>
+      </header>
+      <div class="table-wrap">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th class="th-name">贈品名稱</th>
+              <th class="num">初始可贈量</th>
+              <th class="num">累計贈出<br><span class="th-sub">(含前檔)</span></th>
+              <th class="num">剩餘庫存</th>
+              <th>消化進度</th>
+              <th class="num">本檔日均量</th>
+              <th class="num">可撐天數</th>
+              <th class="num">預計完贈日</th>
+            </tr>
+          </thead>
+          <tbody>
+        <tr class=" row-done">
+          <td class="cell-name">
+            <div class="name-main">心意針織花束乙份</div>
+            
+            <span class="badge badge-done">✅ 已完贈</span>
+          </td>
+          <td class="num">100</td>
+          <td class="num">100</td>
+          <td class="num strong">0</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:100.0%;background:#A678C0"></div><span class="bar-label">100.0%</span></div></td>
+          <td class="num">1.59</td>
+          <td class="num"><span class="dl-warn">0 天</span></td>
+          <td class="num dim">2026-05-14</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">繼光香香雞炸雞(L)+墨魚甜不辣</div>
+            
+            
+          </td>
+          <td class="num">150</td>
+          <td class="num">126</td>
+          <td class="num strong">24</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:84.0%;background:#A678C0"></div><span class="bar-label">84.0%</span></div></td>
+          <td class="num">2.0</td>
+          <td class="num"><span class="dl-warn">12 天</span></td>
+          <td class="num dim">2026-05-26</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">MISTERDONUT4入42元甜甜圈任選乙份</div>
+            
+            
+          </td>
+          <td class="num">150</td>
+          <td class="num">92</td>
+          <td class="num strong">58</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:61.3%;background:#A678C0"></div><span class="bar-label">61.3%</span></div></td>
+          <td class="num">1.46</td>
+          <td class="num"><span class="dl-ok">39 天</span></td>
+          <td class="num dim">2026-06-22</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">輕巧封口機</div>
+            <div class="prev-info">前檔 172（2025/12/12-2026/03/08）</div>
+            
+          </td>
+          <td class="num">398</td>
+          <td class="num">258</td>
+          <td class="num strong">140</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:64.8%;background:#A678C0"></div><span class="bar-label">64.8%</span></div></td>
+          <td class="num">1.37</td>
+          <td class="num"><span class="dl-ok">102 天</span></td>
+          <td class="num dim">2026-08-24</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">COCO都可百香雙響炮+茶飲(紅/綠/青)任選乙杯</div>
+            <div class="prev-info">前檔 16（2026/03/01-2026/03/08）</div>
+            
+          </td>
+          <td class="num">300</td>
+          <td class="num">111</td>
+          <td class="num strong">189</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:37.0%;background:#A678C0"></div><span class="bar-label">37.0%</span></div></td>
+          <td class="num">1.51</td>
+          <td class="num"><span class="dl-ok">125 天</span></td>
+          <td class="num dim">2026-09-16</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">添好運香煎蘿蔔糕+薏米水(冷)乙杯</div>
+            
+            
+          </td>
+          <td class="num">100</td>
+          <td class="num">25</td>
+          <td class="num strong">75</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:25.0%;background:#A678C0"></div><span class="bar-label">25.0%</span></div></td>
+          <td class="num">0.4</td>
+          <td class="num"><span class="dl-ok">189 天</span></td>
+          <td class="num dim">2026-11-19</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">COCO都可粉角檸檬冬瓜+茶飲(紅/綠/青)任選乙杯</div>
+            
+            
+          </td>
+          <td class="num">300</td>
+          <td class="num">38</td>
+          <td class="num strong">262</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:12.7%;background:#A678C0"></div><span class="bar-label">12.7%</span></div></td>
+          <td class="num">0.6</td>
+          <td class="num"><span class="dl-ok">434 天</span></td>
+          <td class="num dim">2027-07-22</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">SHARELOUNGE松山店/南港店30分鐘體驗卷</div>
+            <div class="prev-info">前檔 17（2025/12/12-2026/03/08）</div>
+            
+          </td>
+          <td class="num">500</td>
+          <td class="num">28</td>
+          <td class="num strong">472</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:5.6%;background:#A678C0"></div><span class="bar-label">5.6%</span></div></td>
+          <td class="num">0.17</td>
+          <td class="num"><span class="dl-ok">2703 天</span></td>
+          <td class="num dim">2033-10-07</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">會員點數200點</div>
+            <div class="prev-info">前檔 51（2025/12/12-2026/03/08）</div>
+            
+          </td>
+          <td class="num">—</td>
+          <td class="num">74</td>
+          <td class="num strong">—</td>
+          <td><span class="dim">—</span></td>
+          <td class="num">0.37</td>
+          <td class="num">—</td>
+          <td class="num dim">—</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">免費停車2小時</div>
+            
+            
+          </td>
+          <td class="num">—</td>
+          <td class="num">3,970</td>
+          <td class="num strong">—</td>
+          <td><span class="dim">—</span></td>
+          <td class="num">63.02</td>
+          <td class="num">—</td>
+          <td class="num dim">—</td>
+        </tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="store-card" style="--band-color:#6BAA5C;--bg-tint:#EAF5E2;--accent:#3D6E32">
+      <header class="store-head">
+        <div class="store-title"><span class="store-emoji">🌳</span>森之春日探險</div>
+        <div class="store-meta">12 項贈品</div>
+      </header>
+      <div class="table-wrap">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th class="th-name">贈品名稱</th>
+              <th class="num">初始可贈量</th>
+              <th class="num">累計贈出<br><span class="th-sub">(含前檔)</span></th>
+              <th class="num">剩餘庫存</th>
+              <th>消化進度</th>
+              <th class="num">本檔日均量</th>
+              <th class="num">可撐天數</th>
+              <th class="num">預計完贈日</th>
+            </tr>
+          </thead>
+          <tbody>
+        <tr class=" row-done">
+          <td class="cell-name">
+            <div class="name-main">永生花手工香氛掛片</div>
+            
+            <span class="badge badge-done">✅ 已完贈</span>
+          </td>
+          <td class="num">30</td>
+          <td class="num">30</td>
+          <td class="num strong">0</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:100.0%;background:#6BAA5C"></div><span class="bar-label">100.0%</span></div></td>
+          <td class="num">0.48</td>
+          <td class="num"><span class="dl-warn">0 天</span></td>
+          <td class="num dim">2026-05-14</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">運動健身毛巾</div>
+            <div class="prev-info">前檔 2,393（2026/01/23-2026/03/08）</div>
+            
+          </td>
+          <td class="num">2,620</td>
+          <td class="num">2,580</td>
+          <td class="num strong">40</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:98.5%;background:#6BAA5C"></div><span class="bar-label">98.5%</span></div></td>
+          <td class="num">2.97</td>
+          <td class="num"><span class="dl-warn">13 天</span></td>
+          <td class="num dim">2026-05-27</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">2合1車用神器</div>
+            
+            
+          </td>
+          <td class="num">50</td>
+          <td class="num">29</td>
+          <td class="num strong">21</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:58.0%;background:#6BAA5C"></div><span class="bar-label">58.0%</span></div></td>
+          <td class="num">0.46</td>
+          <td class="num"><span class="dl-ok">45 天</span></td>
+          <td class="num dim">2026-06-28</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">英格莉莉草莓煉乳鐵鍋鬆餅</div>
+            
+            
+          </td>
+          <td class="num">300</td>
+          <td class="num">76</td>
+          <td class="num strong">224</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:25.3%;background:#6BAA5C"></div><span class="bar-label">25.3%</span></div></td>
+          <td class="num">1.21</td>
+          <td class="num"><span class="dl-ok">185 天</span></td>
+          <td class="num dim">2026-11-15</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">21PLUS21雞塊雞汁飯餐</div>
+            
+            
+          </td>
+          <td class="num">300</td>
+          <td class="num">69</td>
+          <td class="num strong">231</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:23.0%;background:#6BAA5C"></div><span class="bar-label">23.0%</span></div></td>
+          <td class="num">1.1</td>
+          <td class="num"><span class="dl-ok">210 天</span></td>
+          <td class="num dim">2026-12-10</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">COCO壹番屋250元抵用卷</div>
+            
+            
+          </td>
+          <td class="num">300</td>
+          <td class="num">66</td>
+          <td class="num strong">234</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:22.0%;background:#6BAA5C"></div><span class="bar-label">22.0%</span></div></td>
+          <td class="num">1.05</td>
+          <td class="num"><span class="dl-ok">223 天</span></td>
+          <td class="num dim">2026-12-23</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">輕巧封口機</div>
+            <div class="prev-info">前檔 979（2026/01/23-2026/03/08）</div>
+            
+          </td>
+          <td class="num">3,500</td>
+          <td class="num">1,531</td>
+          <td class="num strong">1,969</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:43.7%;background:#6BAA5C"></div><span class="bar-label">43.7%</span></div></td>
+          <td class="num">8.76</td>
+          <td class="num"><span class="dl-ok">224 天</span></td>
+          <td class="num dim">2026-12-24</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">迷克夏珍珠香緹紅茶拿鐵(L)</div>
+            <div class="prev-info">前檔 28（2026/03/01-2026/03/08）</div>
+            
+          </td>
+          <td class="num">700</td>
+          <td class="num">172</td>
+          <td class="num strong">528</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:24.6%;background:#6BAA5C"></div><span class="bar-label">24.6%</span></div></td>
+          <td class="num">2.29</td>
+          <td class="num"><span class="dl-ok">231 天</span></td>
+          <td class="num dim">2026-12-31</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">21PLUS｜香脆炸雞+四季春冰茶乙杯</div>
+            
+            
+          </td>
+          <td class="num">300</td>
+          <td class="num">40</td>
+          <td class="num strong">260</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:13.3%;background:#6BAA5C"></div><span class="bar-label">13.3%</span></div></td>
+          <td class="num">0.63</td>
+          <td class="num"><span class="dl-ok">409 天</span></td>
+          <td class="num dim">2027-06-27</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">爆米花</div>
+            <div class="prev-info">前檔 1,938（2026/01/14-2026/03/08）</div>
+            
+          </td>
+          <td class="num">7,720</td>
+          <td class="num">2,657</td>
+          <td class="num strong">5,063</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:34.4%;background:#6BAA5C"></div><span class="bar-label">34.4%</span></div></td>
+          <td class="num">11.41</td>
+          <td class="num"><span class="dl-ok">443 天</span></td>
+          <td class="num dim">2027-07-31</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">蘇格蘭皇家餅乾口袋</div>
+            <div class="prev-info">前檔 173（2026/01/23-2026/03/08）</div>
+            
+          </td>
+          <td class="num">500</td>
+          <td class="num">207</td>
+          <td class="num strong">293</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:41.4%;background:#6BAA5C"></div><span class="bar-label">41.4%</span></div></td>
+          <td class="num">0.54</td>
+          <td class="num"><span class="dl-ok">542 天</span></td>
+          <td class="num dim">2027-11-07</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">會員點數200點</div>
+            <div class="prev-info">前檔 1,582（2026/01/23-2026/03/08）</div>
+            
+          </td>
+          <td class="num">—</td>
+          <td class="num">1,697</td>
+          <td class="num strong">—</td>
+          <td><span class="dim">—</span></td>
+          <td class="num">1.83</td>
+          <td class="num">—</td>
+          <td class="num dim">—</td>
+        </tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="store-card" style="--band-color:#5A92BD;--bg-tint:#E3EFF8;--accent:#365D80">
+      <header class="store-head">
+        <div class="store-title"><span class="store-emoji">🐾</span>喵眼看春天</div>
+        <div class="store-meta">21 項贈品</div>
+      </header>
+      <div class="table-wrap">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th class="th-name">贈品名稱</th>
+              <th class="num">初始可贈量</th>
+              <th class="num">累計贈出<br><span class="th-sub">(含前檔)</span></th>
+              <th class="num">剩餘庫存</th>
+              <th>消化進度</th>
+              <th class="num">本檔日均量</th>
+              <th class="num">可撐天數</th>
+              <th class="num">預計完贈日</th>
+            </tr>
+          </thead>
+          <tbody>
+        <tr class=" row-done">
+          <td class="cell-name">
+            <div class="name-main">會員點數200點</div>
+            <div class="prev-info">前檔 243（2025/12/12-2026/3/12）</div>
+            <span class="badge badge-done">✅ 已完贈</span>
+          </td>
+          <td class="num">—</td>
+          <td class="num">439</td>
+          <td class="num strong">-439</td>
+          <td><span class="dim">—</span></td>
+          <td class="num">3.11</td>
+          <td class="num"><span class="dl-warn">0 天</span></td>
+          <td class="num dim">2026-05-14</td>
+        </tr>
+        <tr class=" row-done">
+          <td class="cell-name">
+            <div class="name-main">免費2小時</div>
+            
+            <span class="badge badge-done">✅ 已完贈</span>
+          </td>
+          <td class="num">—</td>
+          <td class="num">12,961</td>
+          <td class="num strong">-12,961</td>
+          <td><span class="dim">—</span></td>
+          <td class="num">205.73</td>
+          <td class="num"><span class="dl-warn">0 天</span></td>
+          <td class="num dim">2026-05-14</td>
+        </tr>
+        <tr class=" row-done">
+          <td class="cell-name">
+            <div class="name-main">Maruco小畫室托特+帆布包</div>
+            
+            <span class="badge badge-done">✅ 已完贈</span>
+          </td>
+          <td class="num">50</td>
+          <td class="num">50</td>
+          <td class="num strong">0</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:100.0%;background:#5A92BD"></div><span class="bar-label">100.0%</span></div></td>
+          <td class="num">0.79</td>
+          <td class="num"><span class="dl-warn">0 天</span></td>
+          <td class="num dim">2026-05-14</td>
+        </tr>
+        <tr class=" row-done">
+          <td class="cell-name">
+            <div class="name-main">喜樂影城100元折價券</div>
+            
+            <span class="badge badge-done">✅ 已完贈</span>
+          </td>
+          <td class="num">22,048</td>
+          <td class="num">22,048</td>
+          <td class="num strong">0</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:100.0%;background:#5A92BD"></div><span class="bar-label">100.0%</span></div></td>
+          <td class="num">349.97</td>
+          <td class="num"><span class="dl-warn">0 天</span></td>
+          <td class="num dim">2026-05-14</td>
+        </tr>
+        <tr class=" row-done">
+          <td class="cell-name">
+            <div class="name-main">Hi-FiUn!corn演唱會門票</div>
+            
+            <span class="badge badge-done">✅ 已完贈</span>
+          </td>
+          <td class="num">—</td>
+          <td class="num">3</td>
+          <td class="num strong">-3</td>
+          <td><span class="dim">—</span></td>
+          <td class="num">0.05</td>
+          <td class="num"><span class="dl-warn">0 天</span></td>
+          <td class="num dim">2026-05-14</td>
+        </tr>
+        <tr class=" row-done">
+          <td class="cell-name">
+            <div class="name-main">掌上明豬鑰匙圈</div>
+            <div class="prev-info">前檔 24（3/9-3/12）</div>
+            <span class="badge badge-done">✅ 已完贈</span>
+          </td>
+          <td class="num">50</td>
+          <td class="num">50</td>
+          <td class="num strong">0</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:100.0%;background:#5A92BD"></div><span class="bar-label">100.0%</span></div></td>
+          <td class="num">0.41</td>
+          <td class="num"><span class="dl-warn">0 天</span></td>
+          <td class="num dim">2026-05-14</td>
+        </tr>
+        <tr class=" row-done">
+          <td class="cell-name">
+            <div class="name-main">unicare充電攜帶型高效電動沖牙機</div>
+            
+            <span class="badge badge-done">✅ 已完贈</span>
+          </td>
+          <td class="num">50</td>
+          <td class="num">50</td>
+          <td class="num strong">0</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:100.0%;background:#5A92BD"></div><span class="bar-label">100.0%</span></div></td>
+          <td class="num">0.79</td>
+          <td class="num"><span class="dl-warn">0 天</span></td>
+          <td class="num dim">2026-05-14</td>
+        </tr>
+        <tr class=" row-done">
+          <td class="cell-name">
+            <div class="name-main">防潑水質感購物袋</div>
+            
+            <span class="badge badge-done">✅ 已完贈</span>
+          </td>
+          <td class="num">233</td>
+          <td class="num">233</td>
+          <td class="num strong">0</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:100.0%;background:#5A92BD"></div><span class="bar-label">100.0%</span></div></td>
+          <td class="num">3.7</td>
+          <td class="num"><span class="dl-warn">0 天</span></td>
+          <td class="num dim">2026-05-14</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">貓趣時光餐袋</div>
+            
+            
+          </td>
+          <td class="num">444</td>
+          <td class="num">391</td>
+          <td class="num strong">53</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:88.1%;background:#5A92BD"></div><span class="bar-label">88.1%</span></div></td>
+          <td class="num">6.21</td>
+          <td class="num"><span class="dl-warn">8 天</span></td>
+          <td class="num dim">2026-05-22</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">總裁牛肉麵舒肥雞湯麵</div>
+            
+            
+          </td>
+          <td class="num">400</td>
+          <td class="num">333</td>
+          <td class="num strong">67</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:83.2%;background:#5A92BD"></div><span class="bar-label">83.2%</span></div></td>
+          <td class="num">5.29</td>
+          <td class="num"><span class="dl-warn">12 天</span></td>
+          <td class="num dim">2026-05-26</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">萌貓造型U型枕</div>
+            
+            
+          </td>
+          <td class="num">955</td>
+          <td class="num">723</td>
+          <td class="num strong">232</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:75.7%;background:#5A92BD"></div><span class="bar-label">75.7%</span></div></td>
+          <td class="num">11.48</td>
+          <td class="num"><span class="dl-ok">20 天</span></td>
+          <td class="num dim">2026-06-03</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">美利香港茶餐廳蜜汁叉燒滑蛋飯</div>
+            
+            
+          </td>
+          <td class="num">400</td>
+          <td class="num">300</td>
+          <td class="num strong">100</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:75.0%;background:#5A92BD"></div><span class="bar-label">75.0%</span></div></td>
+          <td class="num">4.76</td>
+          <td class="num"><span class="dl-ok">21 天</span></td>
+          <td class="num dim">2026-06-04</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">CHAFFEE檸香菊綠茶</div>
+            <div class="prev-info">前檔 163（3/1-3/12）</div>
+            
+          </td>
+          <td class="num">1,100</td>
+          <td class="num">851</td>
+          <td class="num strong">249</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:77.4%;background:#5A92BD"></div><span class="bar-label">77.4%</span></div></td>
+          <td class="num">10.92</td>
+          <td class="num"><span class="dl-ok">22 天</span></td>
+          <td class="num dim">2026-06-05</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">敘日雙人同行第二位半價</div>
+            
+            
+          </td>
+          <td class="num">400</td>
+          <td class="num">196</td>
+          <td class="num strong">204</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:49.0%;background:#5A92BD"></div><span class="bar-label">49.0%</span></div></td>
+          <td class="num">3.11</td>
+          <td class="num"><span class="dl-ok">65 天</span></td>
+          <td class="num dim">2026-07-18</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">WIREDCHAYA明太子章魚燒</div>
+            
+            
+          </td>
+          <td class="num">400</td>
+          <td class="num">154</td>
+          <td class="num strong">246</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:38.5%;background:#5A92BD"></div><span class="bar-label">38.5%</span></div></td>
+          <td class="num">2.44</td>
+          <td class="num"><span class="dl-ok">100 天</span></td>
+          <td class="num dim">2026-08-22</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">輕巧封口機</div>
+            <div class="prev-info">前檔 922（2025/12/12-2026/3/12）</div>
+            
+          </td>
+          <td class="num">2,491</td>
+          <td class="num">1,383</td>
+          <td class="num strong">1,108</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:55.5%;background:#5A92BD"></div><span class="bar-label">55.5%</span></div></td>
+          <td class="num">7.32</td>
+          <td class="num"><span class="dl-ok">151 天</span></td>
+          <td class="num dim">2026-10-12</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">不鏽鋼樂飲杯</div>
+            
+            
+          </td>
+          <td class="num">813</td>
+          <td class="num">181</td>
+          <td class="num strong">632</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:22.3%;background:#5A92BD"></div><span class="bar-label">22.3%</span></div></td>
+          <td class="num">2.87</td>
+          <td class="num"><span class="dl-ok">219 天</span></td>
+          <td class="num dim">2026-12-19</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">金春喜韓廚韓國炸雞年糕</div>
+            
+            
+          </td>
+          <td class="num">400</td>
+          <td class="num">82</td>
+          <td class="num strong">318</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:20.5%;background:#5A92BD"></div><span class="bar-label">20.5%</span></div></td>
+          <td class="num">1.3</td>
+          <td class="num"><span class="dl-ok">244 天</span></td>
+          <td class="num dim">2027-01-13</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">總裁牛肉麵牛腱+豆莢</div>
+            
+            
+          </td>
+          <td class="num">1,100</td>
+          <td class="num">186</td>
+          <td class="num strong">914</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:16.9%;background:#5A92BD"></div><span class="bar-label">16.9%</span></div></td>
+          <td class="num">2.95</td>
+          <td class="num"><span class="dl-ok">309 天</span></td>
+          <td class="num dim">2027-03-19</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">KEN香YA問晾衣千刀肉</div>
+            
+            
+          </td>
+          <td class="num">400</td>
+          <td class="num">47</td>
+          <td class="num strong">353</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:11.8%;background:#5A92BD"></div><span class="bar-label">11.8%</span></div></td>
+          <td class="num">0.75</td>
+          <td class="num"><span class="dl-ok">473 天</span></td>
+          <td class="num dim">2027-08-30</td>
+        </tr>
+        <tr class="">
+          <td class="cell-name">
+            <div class="name-main">SL30分鐘體驗券</div>
+            <div class="prev-info">前檔 47（2025/12/12-2026/3/12）</div>
+            
+          </td>
+          <td class="num">1,000</td>
+          <td class="num">75</td>
+          <td class="num strong">925</td>
+          <td><div class="bar-wrap"><div class="bar" style="width:7.5%;background:#5A92BD"></div><span class="bar-label">7.5%</span></div></td>
+          <td class="num">0.44</td>
+          <td class="num"><span class="dl-ok">2081 天</span></td>
+          <td class="num dim">2032-01-24</td>
+        </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+  <footer class="page-foot">
+    <div class="legend">
+      <span style="background:#FFF8E6;color:#A66A1F">🌸 春日裡的貓咪時光</span>
+      <span style="background:#F5ECFA;color:#6B4886">🌷 幻花秘境</span>
+      <span style="background:#EAF5E2;color:#3D6E32">🌳 森之春日探險</span>
+      <span style="background:#E3EFF8;color:#365D80">🐾 喵眼看春天</span>
+    </div>
+    <div>數據每日更新 ｜ 由 Cowork 自動產出 ｜ 來源：四店原始 Excel 統計表底部合計列</div>
+  </footer>
+</div>
+</body>
+</html>
